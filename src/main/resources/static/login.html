@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Fair Copy ATS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12141a;
+    --panel: #1a1d25;
+    --panel-alt: #20232c;
+    --border: #2a2e38;
+    --text: #e8e9ed;
+    --text-dim: #8b8f9c;
+    --accent: #5b8def;
+    --accent-dim: #3d5fa8;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+
+  header { border-bottom: 1px solid var(--border); padding: 28px 32px; display: flex; align-items: baseline; gap: 14px; }
+  header .mark { font-family: var(--mono); font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: -0.02em; }
+  header .tagline { font-family: var(--mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.02em; }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+
+  .login-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  
+  .login-card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+  .login-card p { color: var(--text-dim); margin: 0 0 32px; font-size: 14px; }
+
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 8px; }
+  
+  input[type="text"], input[type="email"], select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 12px 14px;
+    transition: border-color 0.15s ease;
+  }
+  
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  .role-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+  .role-btn {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); padding: 12px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.15s ease;
+  }
+  .role-btn.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+
+  button.run { width: 100%; padding: 14px; background: var(--accent); color: #0d1220; border: none; border-radius: 8px; font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: 0.02em; cursor: pointer; transition: opacity 0.15s ease; margin-top: 10px; }
+  button.run:hover { opacity: 0.88; }
+  
+  .status { font-family: var(--mono); font-size: 13px; color: #f87171; margin-top: 12px; min-height: 18px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="mark">AI RESUME SCREENING/</span>
+  <span class="tagline">ATS Platform</span>
+</header>
+
+<main>
+  <div class="login-card">
+    <h1>Welcome to AI resume Screening</h1>
+    <p>Sign in to access your dashboard.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>I am a...</label>
+        <div class="role-toggle">
+          <div class="role-btn active" data-role="CANDIDATE" id="btnCandidate">CANDIDATE</div>
+          <div class="role-btn" data-role="HR" id="btnHr">HR RECRUITER</div>
+        </div>
+        <input type="hidden" id="roleInput" value="CANDIDATE">
+      </div>
+
+      <div class="field">
+        <label for="nameInput">Full Name</label>
+        <input type="text" id="nameInput" placeholder="Jane Doe" required>
+      </div>
+
+      <div class="field">
+        <label for="emailInput">Email Address</label>
+        <input type="email" id="emailInput" placeholder="jane@example.com" required>
+      </div>
+
+      <button type="submit" class="run" id="loginBtn">CONTINUE TO DASHBOARD</button>
+      <div class="status" id="statusLine"></div>
+    </form>
+  </div>
+</main>
+
+<script>
+  // Handle Role Toggle
+  const btnCandidate = document.getElementById('btnCandidate');
+  const btnHr = document.getElementById('btnHr');
+  const roleInput = document.getElementById('roleInput');
+
+  btnCandidate.addEventListener('click', () => {
+    btnCandidate.classList.add('active');
+    btnHr.classList.remove('active');
+    roleInput.value = 'CANDIDATE';
+  });
+
+  btnHr.addEventListener('click', () => {
+    btnHr.classList.add('active');
+    btnCandidate.classList.remove('active');
+    roleInput.value = 'HR';
+  });
+
+  // Handle Login
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const statusLine = document.getElementById('statusLine');
+    const loginBtn = document.getElementById('loginBtn');
+    
+    const payload = {
+      name: document.getElementById('nameInput').value.trim(),
+      email: document.getElementById('emailInput').value.trim(),
+      role: roleInput.value
+    };
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'AUTHENTICATING...';
+    statusLine.textContent = '';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      if (!res.ok) throw new Error('Login failed. Please try again.');
+      
+      const user = await res.json();
+      
+      // Save user session in localStorage so other pages know who is logged in
+      localStorage.setItem('faircopy_user', JSON.stringify(user));
+
+      // Redirect based on role
+      if (user.role === 'HR') {
+        window.location.href = '/hr-dashboard.html';
+      } else {
+        window.location.href = '/candidate-dashboard.html';
+      }
+      
+    } catch (err) {
+      statusLine.textContent = err.message;
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'CONTINUE TO DASHBOARD';
+    }
+  });
+</script>
+
+</body>
+</html>

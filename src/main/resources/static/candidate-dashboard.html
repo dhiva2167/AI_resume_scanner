@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidate Dashboard — Fair Copy ATS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12141a;
+    --panel: #1a1d25;
+    --panel-alt: #20232c;
+    --border: #2a2e38;
+    --text: #e8e9ed;
+    --text-dim: #8b8f9c;
+    --accent: #5b8def;
+    --accent-dim: #3d5fa8;
+    --good: #4ade80;
+    --warn: #e8a33d;
+    --bad: #f87171;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .logo-area { display: flex; align-items: baseline; gap: 14px; }
+  header .mark { font-family: var(--mono); font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: -0.02em; }
+  header .tagline { font-family: var(--mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.02em; }
+  .user-area { font-size: 13px; color: var(--text-dim); }
+  .logout { color: var(--bad); cursor: pointer; margin-left: 15px; text-decoration: none; font-family: var(--mono); }
+  
+  main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+  .lede { margin-bottom: 36px; }
+  .lede h1 { font-size: 28px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lede p { color: var(--text-dim); margin: 0; font-size: 15px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 24px; }
+  .field label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 8px; }
+  #githubInput { display: block; width: 100%; min-height: 52px; padding: 15px 16px; border: 1px solid var(--accent); background: var(--panel); border-radius: 8px; color: var(--text); font: 16px var(--sans); }
+  #githubInput::placeholder { color: var(--text-dim); opacity: 1; }
+  #githubInput:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  
+  select { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 14px; font-family: var(--sans); font-size: 14px; }
+
+  .dropzone { border: 1px dashed var(--border); border-radius: 8px; background: var(--panel); padding: 24px; text-align: center; cursor: pointer; height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .dropzone:hover { border-color: var(--accent); background: var(--panel-alt); }
+  .dropzone .filename { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+  .dropzone .hint { font-size: 13px; color: var(--text-dim); }
+  input[type=file] { display: none; }
+
+  button.run { width: 100%; padding: 14px; background: var(--accent); color: #0d1220; border: none; border-radius: 8px; font-family: var(--mono); font-weight: 700; font-size: 14px; cursor: pointer; }
+  button.run:hover { opacity: 0.88; }
+  button.run:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .status { font-family: var(--mono); font-size: 13px; color: var(--text-dim); margin-top: 12px; text-align: center; }
+  .results { margin-top: 48px; display: none; }
+  .results.visible { display: block; }
+  
+  .report-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+  .report-card h2 { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin: 0 0 18px; }
+  
+  .score-row { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+  .score-num { font-family: var(--mono); font-size: 42px; font-weight: 700; }
+  .score-bar { flex: 1; height: 8px; background: var(--panel-alt); border-radius: 4px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  
+  .risk-badge { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 100px; margin-bottom: 16px; }
+  .risk-LOW { background: rgba(74,222,128,0.12); color: var(--good); }
+  .risk-MEDIUM { background: rgba(232,163,61,0.14); color: var(--warn); }
+  .risk-HIGH { background: rgba(248,113,113,0.14); color: var(--bad); }
+
+  .bias-summary { font-size: 14px; color: var(--text-dim); margin-bottom: 18px; }
+  .flag { border-left: 3px solid var(--warn); background: var(--panel-alt); border-radius: 0 6px 6px 0; padding: 12px 16px; margin-bottom: 10px; }
+  .flag-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .flag-text { font-family: var(--mono); font-size: 13px; color: var(--warn); }
+  .flag-category { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+  .flag-explanation { font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
+  .flag-suggestion { font-size: 13px; color: var(--text); }
+  .flag-suggestion::before { content: "→ "; color: var(--accent); }
+  .download-link { display: inline-block; margin-top: 16px; color: var(--accent); font: 12px var(--mono); text-decoration: none; }
+  .download-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <span class="mark">FAIR COPY/</span>
+    <span class="tagline">Candidate Portal</span>
+  </div>
+  <div class="user-area">
+    Logged in as <strong id="userNameDisplay">...</strong> 
+    <a href="#" class="logout" onclick="logout()">[LOGOUT]</a>
+  </div>
+</header>
+
+<main>
+  <div class="lede">
+    <h1>Apply & Audit</h1>
+    <p>Upload your resume to apply for an open role. We will automatically flag any language that might introduce unconscious bias before it reaches the recruiter.</p>
+  </div>
+
+  <form id="analyzeForm">
+    <div class="form-grid">
+      <div class="field">
+        <label>Select Open Role</label>
+        <select id="jobSelect">
+          <option value="">Loading jobs...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Resume (.pdf, .docx, .txt)</label>
+        <div class="dropzone" id="dropzone" tabindex="0">
+          <span class="filename" id="filenameLabel"></span>
+          <span class="hint" id="dropHint">Click to browse, or drag a file here</span>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf,.docx,.txt">
+      </div>
+      <div class="field">
+        <label for="githubInput">GitHub profile (optional)</label>
+        <input type="url" id="githubInput" placeholder="https://github.com/your-username">
+      </div>
+    </div>
+
+    <button type="submit" class="run" id="runBtn">SUBMIT APPLICATION & AUDIT</button>
+    <div class="status" id="statusLine"></div>
+  </form>
+
+  <div class="results" id="results">
+    <div class="report-card">
+      <h2>Your Bias Audit Report</h2>
+      <div class="score-row">
+        <span class="score-num" id="fairnessScore">0</span>
+        <div class="score-bar"><div class="score-bar-fill" id="scoreBarFill"></div></div>
+      </div>
+      <div id="riskBadge"></div>
+      <p class="bias-summary" id="biasSummary"></p>
+      <div id="flagsList"></div>
+      <a class="download-link" id="downloadReport" href="#" download>DOWNLOAD BIAS REPORT</a>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Session check
+  const userStr = localStorage.getItem('faircopy_user');
+  if (!userStr) window.location.href = '/login.html';
+  const user = JSON.parse(userStr);
+  if (user.role !== 'CANDIDATE') window.location.href = '/login.html';
+  
+  document.getElementById('userNameDisplay').textContent = user.name;
+
+  function logout() {
+    localStorage.removeItem('faircopy_user');
+    window.location.href = '/login.html';
+  }
+
+  // Load Jobs
+  async function loadJobs() {
+    try {
+      const res = await fetch('/api/jobs');
+      const jobs = await res.json();
+      const select = document.getElementById('jobSelect');
+      select.innerHTML = '<option value="">-- Select a Job --</option>';
+      jobs.forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j.id;
+        opt.textContent = j.title;
+        opt.dataset.description = j.description || '';
+        select.appendChild(opt);
+      });
+    } catch (e) {
+      document.getElementById('jobSelect').innerHTML = '<option value="">Error loading jobs</option>';
+    }
+  }
+  loadJobs();
+
+  // File handling
+  const fileInput = document.getElementById('fileInput');
+  const dropzone = document.getElementById('dropzone');
+  const filenameLabel = document.getElementById('filenameLabel');
+  
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) {
+      filenameLabel.textContent = fileInput.files[0].name;
+      document.getElementById('dropHint').textContent = 'File ready';
+    }
+  });
+
+  function scoreColor(score) {
+    if (score >= 80) return 'var(--good)';
+    if (score >= 50) return 'var(--warn)';
+    return 'var(--bad)';
+  }
+
+  function renderFlags(flags) {
+    const list = document.getElementById('flagsList');
+    list.innerHTML = '';
+    if (!flags || !flags.length) {
+      list.innerHTML = '<p class="no-flags" style="color:var(--text-dim)">No bias-risk language detected! Great job.</p>';
+      return;
+    }
+    flags.forEach(f => {
+      list.innerHTML += `
+        <div class="flag">
+          <div class="flag-header">
+            <span class="flag-text">"${f.flaggedText}"</span>
+            <span class="flag-category">${f.category}</span>
+          </div>
+          <p class="flag-explanation">${f.explanation}</p>
+          <p class="flag-suggestion">→ ${f.suggestion}</p>
+        </div>
+      `;
+    });
+  }
+
+  // Submit
+  document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const statusLine = document.getElementById('statusLine');
+    const runBtn = document.getElementById('runBtn');
+    
+    if (!document.getElementById('jobSelect').value) {
+      statusLine.textContent = 'Please select a job to apply for.';
+      statusLine.style.color = 'var(--bad)';
+      return;
+    }
+    if (!fileInput.files.length) {
+      statusLine.textContent = 'Please select a resume file.';
+      statusLine.style.color = 'var(--bad)';
+      return;
+    }
+
+    runBtn.disabled = true;
+    statusLine.style.color = 'var(--text-dim)';
+    statusLine.textContent = 'Analyzing and uploading...';
+    document.getElementById('results').classList.remove('visible');
+
+    const formData = new FormData();
+    formData.append('resume', fileInput.files[0]);
+    const selectedJob = document.getElementById('jobSelect').selectedOptions[0];
+    formData.append('jobId', document.getElementById('jobSelect').value);
+    formData.append('candidateId', user.id);
+    formData.append('jobDescription', selectedJob.dataset.description || '');
+    formData.append('githubUrl', document.getElementById('githubInput').value.trim());
+
+    try {
+      const res = await fetch('/api/audits', { method: 'POST', body: formData });
+      if (!res.ok) {
+        let message = 'Audit failed.';
+        try {
+          const error = await res.json();
+          message = error.message || message;
+        } catch (_) {
+          // Keep the fallback when the server response is not JSON.
+        }
+        throw new Error(message);
+      }
+      
+      const data = await res.json();
+      const b = data.biasReport;
+      document.getElementById('downloadReport').href = '/api/audits/' + data.id + '/report';
+      document.getElementById('fairnessScore').textContent = data.matchPercentage + '% match';
+      document.getElementById('scoreBarFill').style.width = data.matchPercentage + '%';
+      document.getElementById('scoreBarFill').style.background = scoreColor(data.matchPercentage);
+      
+      document.getElementById('riskBadge').innerHTML = `<span class="risk-badge risk-${b.riskLevel}">${b.riskLevel} RISK</span>`;
+      document.getElementById('biasSummary').textContent = b.summary || '';
+      renderFlags(b.flags);
+
+      document.getElementById('results').classList.add('visible');
+      statusLine.textContent = 'Application submitted successfully!';
+      statusLine.style.color = 'var(--good)';
+    } catch (err) {
+      statusLine.textContent = err.message;
+      statusLine.style.color = 'var(--bad)';
+    } finally {
+      runBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
