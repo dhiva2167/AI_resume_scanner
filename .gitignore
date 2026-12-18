@@ -6,4 +6,9 @@ target/
 .vscode/
 .DS_Store
 .env
+.env.*
+*.env
+application.properties
+application-*.properties
+src/main/resources/application*.properties
 HELP.md

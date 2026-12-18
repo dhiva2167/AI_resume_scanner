@@ -34,16 +34,16 @@ public class AIAuditService {
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${gemini.api.key}")
+    @Value("${gemini.api.key:${GEMINI_API_KEY:}}")
     private String apiKey;
 
-    @Value("${gemini.api.base-url}")
+    @Value("${gemini.api.base-url:https://generativelanguage.googleapis.com/v1beta/models}")
     private String baseUrl;
 
-    @Value("${gemini.api.model}")
+    @Value("${gemini.api.model:${GEMINI_API_MODEL:gemini-2.0-flash}}")
     private String model;
 
-    @Value("${gemini.api.max-output-tokens}")
+    @Value("${gemini.api.max-output-tokens:3000}")
     private int maxOutputTokens;
 
     public AIAuditService(RestTemplate restTemplate) {
